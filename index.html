@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시간탐험 독서단 MVP</title>
+  <style>
+    :root {
+      --bg: #eef6ff;
+      --panel: #fffdf8;
+      --ink: #1f2a44;
+      --muted: #68738a;
+      --primary: #2f80ed;
+      --primary-dark: #1557aa;
+      --accent: #7b3ff2;
+      --green: #1f9d63;
+      --red: #d9534f;
+      --yellow: #ffd56a;
+      --border: #d8e4f5;
+      --shadow: 0 14px 32px rgba(31, 42, 68, 0.12);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(47, 128, 237, 0.18), transparent 34%),
+        radial-gradient(circle at top right, rgba(123, 63, 242, 0.14), transparent 32%),
+        linear-gradient(180deg, #eef6ff 0%, #fff8e7 100%);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 80px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .hero-card,
+    .panel {
+      background: rgba(255, 253, 248, 0.96);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -48px;
+      bottom: -72px;
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      background: rgba(47, 128, 237, 0.13);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      color: var(--primary-dark);
+      background: #e6f0ff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 18px 0 8px;
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.03;
+      letter-spacing: -0.05em;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 16px rgba(47, 128, 237, 0.22);
+    }
+
+    .btn.secondary {
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .btn.danger {
+      background: var(--red);
+      box-shadow: none;
+    }
+
+    .icon-button {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--red);
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    .entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-card {
+      padding: 22px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 18px;
+      background: #edf5ff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .progress {
+      height: 14px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #d8e4f5;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    .mini-chart-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mini-chart-card {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .mini-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .mini-chart-value {
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .bar-track {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #d8e4f5;
+    }
+
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    .bar-fill.baton {
+      background: linear-gradient(90deg, #ffb84d, var(--primary));
+    }
+
+    .proof-history {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .proof-item {
+      padding: 10px;
+      border-radius: 12px;
+      background: #f3f8ff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .proof-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .proof-toggle {
+      margin-top: 10px;
+      color: var(--primary-dark);
+      background: transparent;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .pie-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .pie-chart {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      position: relative;
+      border: 10px solid #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .pie-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .legend-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .baton-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff4da;
+      color: #9a5a00;
+      font-size: 12px;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .report-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .report-stat {
+      padding: 14px;
+      border-radius: 16px;
+      background: #edf5ff;
+      border: 1px solid var(--border);
+    }
+
+    .report-stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .report-stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .timeline-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .timeline-date {
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .timeline-body {
+      display: grid;
+      gap: 8px;
+    }
+
+    .report-proof-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .report-proof {
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .print-area {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .hero,
+      .tabs,
+      .hero-actions,
+      .footer-actions,
+      .btn {
+        display: none !important;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .view {
+        display: none !important;
+      }
+
+      #report {
+        display: block !important;
+      }
+
+      .panel {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0 16px;
+    }
+
+    .tab {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .tab.active {
+      color: #fff;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title h2,
+    .section-title h3 {
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+
+    .section-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .role-list,
+    .quest-list,
+    .feed-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .role-card,
+    .quest-card,
+    .feed-card,
+    .badge-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+      padding: 14px;
+    }
+
+    .role-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #e6f0ff;
+      font-size: 24px;
+    }
+
+    .role-card h4,
+    .quest-card h4,
+    .feed-card h4 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .role-card p,
+    .quest-card p,
+    .feed-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .xp-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--primary-dark);
+      background: #e6f0ff;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .quest-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quest-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #f2f6fb;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .quest-card.done {
+      border-color: rgba(31, 157, 99, 0.35);
+      background: #f3fff8;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(47, 128, 237, 0.12);
+    }
+
+    .map {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(80px, 1fr));
+      gap: 10px;
+    }
+
+    .day-node {
+      min-height: 100px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+      padding: 12px;
+      position: relative;
+    }
+
+    .day-node.active {
+      border-color: var(--primary);
+      background: #edf5ff;
+    }
+
+    .day-node.done {
+      border-color: rgba(31, 157, 99, 0.35);
+      background: #f3fff8;
+    }
+
+    .day-node strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .day-node span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .feed-card {
+      display: grid;
+      gap: 8px;
+    }
+
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .feed-content {
+      padding: 12px;
+      border-radius: 14px;
+      background: #f3f8ff;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .badge-card {
+      text-align: center;
+    }
+
+    .badge-icon {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 8px;
+      border-radius: 20px;
+      background: #e6f0ff;
+      font-size: 28px;
+    }
+
+    .badge-card.locked {
+      opacity: 0.45;
+      filter: grayscale(0.8);
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #f5ecff;
+      color: #5b3277;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .legal-note {
+      background: #fff7df;
+      color: #755217;
+      border: 1px solid #efd89b;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .span-4,
+      .span-5,
+      .span-6,
+      .span-7,
+      .span-8,
+      .span-12 {
+        grid-column: span 12;
+      }
+
+      .map,
+      .badge-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 12px;
+      }
+
+      .hero-card,
+      .status-card,
+      .panel {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .status-grid,
+      .map,
+      .badge-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .role-card {
+        grid-template-columns: auto 1fr;
+      }
+
+      .role-card .xp-pill {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-card">
+        <span class="eyebrow">⏳ 협동형 북클럽 게임 MVP</span>
+        <h1>시간탐험 독서단</h1>
+        <p class="subtitle">
+          참고도서 《마법의 시간 여행 1》을 읽은 아이들이 3~4명 파티로 참여해, 공룡 시대 탐험 기록을 함께 완성하는 7일 독서 MMORPG 실험판입니다. 본문·삽화·표지는 제공하지 않으며, 아이가 직접 읽고 남기는 기록만 사용합니다.
+        </p>
+        <div class="hero-actions">
+          <button class="btn" type="button" data-tab-target="quests">오늘 미션 시작</button>
+          <button class="btn secondary" type="button" data-tab-target="submit">탐험 기록 남기기</button>
+        </div>
+      </div>
+
+      <aside class="status-card hero-card">
+        <span class="eyebrow">🧭 탐험 현황</span>
+        <div class="status-grid">
+          <div class="stat">
+            <strong id="totalXp">0</strong>
+            <span>파티 XP</span>
+          </div>
+          <div class="stat">
+            <strong id="entryCount">0</strong>
+            <span>탐험 기록</span>
+          </div>
+          <div class="stat">
+            <strong id="activeMembers">4</strong>
+            <span>시간탐험대원</span>
+          </div>
+          <div class="stat">
+            <strong id="completedQuestCount">0</strong>
+            <span>완료 미션</span>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>공룡 시대 도감 완성도</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+      </aside>
+    </section>
+
+    <nav class="tabs" aria-label="프로그램 메뉴">
+      <button class="tab" type="button" data-tab-target="reading">함께 읽기</button>
+      <button class="tab active" type="button" data-tab-target="overview">개요</button>
+      <button class="tab" type="button" data-tab-target="quests">미션</button>
+      <button class="tab" type="button" data-tab-target="submit">참여하기</button>
+      <button class="tab" type="button" data-tab-target="feed">파티 기록</button>
+      <button class="tab" type="button" data-tab-target="badges">칭호</button>
+      <button class="tab" type="button" data-tab-target="report">완독 보고서</button>
+      <button class="tab" type="button" data-tab-target="settings">운영 설정</button>
+    </nav>
+
+    <section class="view active" id="overview">
+      <div class="grid">
+        <article class="panel span-7">
+          <div class="section-title">
+            <div>
+              <h2>7일 시간탐험 지도</h2>
+              <p>각 날짜는 책 내용을 복제하지 않고, 아이의 관찰·추론·상상 기록을 중심으로 설계합니다.</p>
+            </div>
+          </div>
+          <div class="map" id="dayMap"></div>
+        </article>
+
+        <article class="panel span-5">
+          <div class="section-title">
+            <div>
+              <h2>시간탐험대 역할</h2>
+              <p>아이 성별이 아니라 탐험 성향으로 역할을 고릅니다.</p>
+            </div>
+          </div>
+          <div class="role-list" id="roleList"></div>
+        </article>
+
+        <article class="panel span-12">
+          <div class="section-title">
+            <div>
+              <h2>운영 원칙</h2>
+              <p>이 MVP는 독후감 평가가 아니라 자발적 참여 구조 검증이 목적입니다.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="notice span-4">✅ 책 대체 금지<br />본문·삽화·상세 줄거리는 제공하지 않습니다.</div>
+            <div class="notice span-4">✅ 개인 1등보다 파티 완성<br />내가 못 채운 관찰은 다른 대원이 보완합니다.</div>
+            <div class="notice span-4">✅ 질문지 느낌 제거<br />탐험·도감·생존·귀환 언어를 사용합니다.</div>
+            <div class="notice legal-note span-12">⚠️ 참고도서 기반 비공식 독후활동 실험판입니다. 상업화 전에는 출판사/권리자 제휴 또는 범용 독서 RPG 엔진화가 필요합니다.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="reading">
+      <div class="grid">
+        <article class="panel span-7">
+          <div class="section-title">
+            <div>
+              <h2>실시간이 아닌 협동 읽기 시스템</h2>
+              <p>핵심은 독후감이 아니라 “지금 함께 읽고 있다”는 감각입니다.</p>
+            </div>
+          </div>
+
+          <div class="quest-list">
+            <div class="quest-card">
+              <h4>📖 현재 읽는 구간 체크</h4>
+              <p>실제로 읽은 페이지와 시간을 기록합니다.</p>
+
+              <form class="form-grid" id="readingForm">
+                <label>
+                  탐험대원
+                  <select id="readingMemberInput"></select>
+                </label>
+
+                <label>
+                  현재 읽은 페이지
+                  <input type="number" id="readingPageInput" min="0" max="999" placeholder="예: 32" required />
+                </label>
+
+                <label>
+                  오늘 읽은 시간(분)
+                  <input type="number" id="readingMinuteInput" min="1" max="180" placeholder="예: 5" required />
+                </label>
+
+                <label>
+                  책 전체 페이지 수
+                  <input type="number" id="totalPageInput" min="1" max="999" placeholder="예: 80" />
+                </label>
+
+                <label>
+                  읽은 흔적 한 단어/한 문장
+                  <input type="text" id="readingProofInput" maxlength="40" placeholder="예: 티라노, 무서운 발자국, 나무 위가 안전해 보임" required />
+                </label>
+
+                <button class="btn" type="submit">읽기 바통 넘기기</button>
+              </form>
+
+              <div class="role-list" id="readingStatusList" style="margin-top:16px"></div>
+
+              <div class="quest-card" style="margin-top:16px">
+                <h4>📚 읽은 흔적 아카이브</h4>
+                <p>짧은 읽기 흔적들이 모이면 나중에는 자연스럽게 독후 흐름이 됩니다.</p>
+                <div class="feed-list" id="proofArchiveList"></div>
+              </div>
+            </div>
+
+            <div class="quest-card">
+              <h4>📊 진행률 & 바통 그래프</h4>
+              <p>전체 페이지 기준으로 내가 어디까지 왔는지, 바통을 몇 번 쥐었는지 바로 보입니다.</p>
+              <div class="mini-chart-list" id="readingChartList"></div>
+
+              <div class="pie-wrap">
+                <div class="pie-chart" id="batonPieChart">
+                  <div class="pie-center">
+                    바통<br />분포
+                  </div>
+                </div>
+              </div>
+
+              <div class="legend-list" id="batonLegendList"></div>
+            </div>
+
+            <div class="quest-card">
+              <h4>👀 읽다가 발견하면 바로 남기기</h4>
+              <p>다 읽고 기록하는 게 아니라, 읽는 중간에 바로 반응을 남깁니다.</p>
+              <div class="quest-meta">
+                <span class="chip">놀람 발견!</span>
+                <span class="chip">위험 신호 발견!</span>
+                <span class="chip">공룡 단서 발견!</span>
+              </div>
+            </div>
+
+            <div class="quest-card">
+              <h4>🔥 이어읽기 릴레이</h4>
+              <p>5분을 읽어도 바통은 넘어갑니다. 대신 읽은 흔적을 한 단어 또는 한 문장으로 반드시 남깁니다.</p>
+              <div class="quest-meta">
+                <span class="chip">바통 횟수 기록</span>
+                <span class="chip">읽은 흔적 필수</span>
+              </div>
+            </div>
+
+            <div class="quest-card">
+              <h4>⏳ 시간문 오픈 이벤트</h4>
+              <p>정해진 시간에 접속하면 같은 시간대 탐험 로그가 활성화됩니다.</p>
+              <div class="quest-meta">
+                <span class="chip">오늘의 탐험 시간 · 8:30 PM</span>
+                <span class="chip">3명 접속 중</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="panel span-5">
+          <div class="section-title">
+            <div>
+              <h2>읽는 행위 자체를 강화하는 장치</h2>
+              <p>여기가 핵심 설계 포인트입니다.</p>
+            </div>
+          </div>
+
+          <div class="quest-list">
+            <div class="quest-card">
+              <h4>1. 읽는 도중 반응</h4>
+              <p>독후감은 “읽은 후” 행동이다. 이 서비스는 읽는 “중간” 반응을 수집해야 한다.</p>
+            </div>
+
+            <div class="quest-card">
+              <h4>2. 기다리는 친구</h4>
+              <p>“다음 누가 읽을까?” 구조가 실제 독서 지속성을 만든다.</p>
+            </div>
+
+            <div class="quest-card">
+              <h4>3. 페이지 기반 협동</h4>
+              <p>같은 페이지 근처에서만 열리는 미션을 만들면 실제 읽기를 유도할 수 있다.</p>
+            </div>
+
+            <div class="quest-card">
+              <h4>4. 읽는 흐름 끊지 않기</h4>
+              <p>입력은 짧고 즉각적이어야 한다. 길게 쓰게 만들면 다시 숙제가 된다.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="quests">
+      <div class="grid">
+        <article class="panel span-8">
+          <div class="section-title">
+            <div>
+              <h2>오늘의 시간탐험 퀘스트</h2>
+              <p>미션을 완료하면 개인 XP와 파티 XP가 함께 올라갑니다.</p>
+            </div>
+          </div>
+          <div class="quest-list" id="questList"></div>
+        </article>
+
+        <aside class="panel span-4">
+          <div class="section-title">
+            <div>
+              <h2>공동 목표</h2>
+              <p>혼자 다 채우기 어렵게 설계합니다.</p>
+            </div>
+          </div>
+          <div class="quest-list" id="groupGoals"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="submit">
+      <div class="grid">
+        <article class="panel span-7">
+          <div class="section-title">
+            <div>
+              <h2>탐험 기록 남기기</h2>
+              <p>짧게 남기는 게 원칙입니다. 길게 쓰게 만들면 숙제가 됩니다.</p>
+            </div>
+          </div>
+          <form class="form-grid" id="entryForm">
+            <label>
+              시간탐험대원
+              <select id="memberInput" required></select>
+            </label>
+            <label>
+              수행 미션
+              <select id="questInput" required></select>
+            </label>
+            <label>
+              발견 카드
+              <select id="emotionInput" required>
+                <option value="놀라움">😮 놀라움</option>
+                <option value="위험">⚠️ 위험</option>
+                <option value="궁금함">🤔 궁금함</option>
+                <option value="용기">🛡️ 용기</option>
+                <option value="지식">🧠 지식</option>
+                <option value="생존">🦖 생존</option>
+              </select>
+            </label>
+            <label>
+              한 줄 탐험 기록
+              <textarea id="contentInput" maxlength="160" placeholder="예: 내가 공룡 시대에 있었다면 가장 먼저 숨을 곳부터 찾았을 것 같다." required></textarea>
+            </label>
+            <button class="btn" type="submit">시간 에너지 획득하기</button>
+          </form>
+        </article>
+
+        <aside class="panel span-5">
+          <div class="section-title">
+            <div>
+              <h2>부모/운영자 체크</h2>
+              <p>아이 반응을 관찰해 다음 버전을 결정합니다.</p>
+            </div>
+          </div>
+          <div class="quest-list">
+            <div class="quest-card">
+              <h4>1. 아이가 먼저 접속했나?</h4>
+              <p>자발성의 핵심 지표입니다.</p>
+            </div>
+            <div class="quest-card">
+              <h4>2. 친구 기록을 궁금해했나?</h4>
+              <p>협동형 지속성의 핵심 지표입니다.</p>
+            </div>
+            <div class="quest-card">
+              <h4>3. 책을 다시 펼쳤나?</h4>
+              <p>실제 독서 행동 유도 여부를 보는 핵심 지표입니다.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="feed">
+      <article class="panel">
+        <div class="section-title">
+          <div>
+            <h2>파티 탐험 기록</h2>
+            <p>참여 흔적이 쌓일수록 아이가 “내가 시간탐험대 안에 있다”고 느끼게 됩니다.</p>
+          </div>
+        </div>
+        <div class="feed-list" id="feedList"></div>
+      </article>
+    </section>
+
+    <section class="view" id="badges">
+      <article class="panel">
+        <div class="section-title">
+          <div>
+            <h2>칭호 보관함</h2>
+            <p>1등 보상이 아니라 서로 다른 기여를 보이게 하는 장치입니다.</p>
+          </div>
+        </div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </article>
+    </section>
+
+    <section class="view" id="report">
+      <article class="panel print-area">
+        <div class="section-title">
+          <div>
+            <h2>완독 보고서</h2>
+            <p>며칠에 걸쳐 몇 쪽씩 읽었는지와 읽은 흔적을 날짜별로 정리합니다.</p>
+          </div>
+          <button class="btn secondary" type="button" id="printReportButton">보고서 인쇄/PDF 저장</button>
+        </div>
+
+        <div class="report-summary" id="reportSummary"></div>
+
+        <div class="quest-card">
+          <h4>📅 날짜별 읽기 진행 목록</h4>
+          <p>각 날짜마다 기록된 최종 페이지 기준으로 진행량을 계산합니다.</p>
+          <div class="timeline-list" id="dailyReportList"></div>
+        </div>
+
+        <div class="quest-card">
+          <h4>📝 읽은 흔적 전체 목록</h4>
+          <p>짧은 흔적을 순서대로 모으면 독후감의 재료가 됩니다.</p>
+          <div class="report-proof-list" id="reportProofList"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="view" id="settings">
+      <div class="grid">
+        <article class="panel span-6">
+          <div class="section-title">
+            <div>
+              <h2>시간탐험대원 수정</h2>
+              <p>최초 실험은 3~4명 권장입니다.</p>
+            </div>
+          </div>
+          <form class="form-grid" id="memberForm">
+            <label>대원 1<input id="member1" /></label>
+            <label>대원 2<input id="member2" /></label>
+            <label>대원 3<input id="member3" /></label>
+            <label>대원 4<input id="member4" /></label>
+            <button class="btn" type="submit">대원 저장</button>
+          </form>
+        </article>
+
+        <article class="panel span-6">
+          <div class="section-title">
+            <div>
+              <h2>실험 데이터 관리</h2>
+              <p>브라우저 localStorage에 저장됩니다.</p>
+            </div>
+          </div>
+          <div class="footer-actions">
+            <button class="btn secondary" type="button" id="exportButton">JSON 내보내기</button>
+            <button class="btn danger" type="button" id="resetButton">전체 초기화</button>
+          </div>
+          <p class="subtitle" style="margin-top: 16px; font-size: 14px;">
+            실제 서비스화 전에는 이 데이터를 보고 어떤 미션이 지속 참여를 만드는지 검증해야 합니다.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "time-travel-reading-mmorpg-mvp";
+
+    const defaultState = {
+      totalPages: 80,
+      members: ["대원 A", "대원 B", "대원 C", "대원 D"],
+      entries: [],
+      readingStatus: [
+        {
+          member: "대원 A",
+          currentPage: 0,
+          minutes: 0,
+          lastReadAt: null,
+          relayReady: false,
+          batonCount: 0,
+          lastReadingProof: "",
+          readingProofs: []
+        },
+        {
+          member: "대원 B",
+          currentPage: 0,
+          minutes: 0,
+          lastReadAt: null,
+          relayReady: false,
+          batonCount: 0,
+          lastReadingProof: "",
+          readingProofs: []
+        },
+        {
+          member: "대원 C",
+          currentPage: 0,
+          minutes: 0,
+          lastReadAt: null,
+          relayReady: false,
+          batonCount: 0,
+          lastReadingProof: "",
+          readingProofs: []
+        },
+        {
+          member: "대원 D",
+          currentPage: 0,
+          minutes: 0,
+          lastReadAt: null,
+          relayReady: false,
+          batonCount: 0,
+          lastReadingProof: "",
+          readingProofs: []
+        }
+      ]
+    };
+
+    const roles = [
+      {
+        icon: "🕰️",
+        name: "시간 기록관",
+        description: "이야기 속 장소·시간·변화를 관찰해 탐험 일지를 채웁니다."
+      },
+      {
+        icon: "🦖",
+        name: "생물 조사관",
+        description: "등장하는 생물, 자연환경, 위험 요소를 관찰합니다."
+      },
+      {
+        icon: "⚠️",
+        name: "위험 탐지관",
+        description: "인물이 위험해질 수 있는 순간과 생존 선택을 찾습니다."
+      },
+      {
+        icon: "🧭",
+        name: "귀환 전략가",
+        description: "내가 탐험대라면 어떻게 돌아올지 전략을 세웁니다."
+      }
+    ];
+
+    const days = [
+      { day: 1, title: "출발", detail: "시간문 열기" },
+      { day: 2, title: "도착", detail: "공룡 시대 관찰" },
+      { day: 3, title: "조사", detail: "생물·환경 도감" },
+      { day: 4, title: "위험", detail: "생존 선택" },
+      { day: 5, title: "추론", detail: "단서 연결" },
+      { day: 6, title: "귀환", detail: "탈출 전략" },
+      { day: 7, title: "보고", detail: "탐험 보고서" }
+    ];
+
+    const readingEvents = [
+      {
+        title: "10분 탐험 릴레이",
+        description: "10분 이상 읽으면 다음 탐험대원에게 바통이 넘어갑니다."
+      },
+      {
+        title: "동시 탐험 시간",
+        description: "같은 시간대 접속 시 시간문 이펙트와 공동 로그가 열립니다."
+      },
+      {
+        title: "페이지 잠금 해제",
+        description: "특정 구간을 읽은 사람만 참여 가능한 추론 미션이 열립니다."
+      }
+    ];
+
+    const quests = [
+      {
+        id: "portal-open",
+        day: 1,
+        role: "전체",
+        title: "시간문 첫인상",
+        description: "책을 읽으며 ‘시간 여행이 시작된다’고 느낀 순간의 기분을 한 줄로 남깁니다.",
+        xp: 10
+      },
+      {
+        id: "time-recorder",
+        day: 2,
+        role: "시간 기록관",
+        title: "시대 관찰 기록",
+        description: "책 속 세계가 지금 우리 생활과 다르다고 느낀 점을 하나 찾습니다.",
+        xp: 15
+      },
+      {
+        id: "creature-researcher",
+        day: 3,
+        role: "생물 조사관",
+        title: "공룡 도감 카드",
+        description: "책을 읽고 가장 기억에 남은 생물 또는 자연환경을 한 줄 도감으로 기록합니다.",
+        xp: 15
+      },
+      {
+        id: "danger-detector",
+        day: 4,
+        role: "위험 탐지관",
+        title: "위험 신호 발견",
+        description: "인물이 위험해질 수 있다고 느낀 순간을 찾고, 왜 위험한지 적습니다.",
+        xp: 15
+      },
+      {
+        id: "survival-choice",
+        day: 4,
+        role: "전체",
+        title: "나라면 어떻게 살아남을까?",
+        description: "내가 그 시대에 있었다면 가장 먼저 할 행동을 하나 정합니다.",
+        xp: 20
+      },
+      {
+        id: "clue-link",
+        day: 5,
+        role: "전체",
+        title: "단서 연결하기",
+        description: "앞부분에서 봤던 작은 정보가 뒤에서 중요해졌다고 느낀 부분을 찾습니다.",
+        xp: 20
+      },
+      {
+        id: "return-plan",
+        day: 6,
+        role: "귀환 전략가",
+        title: "귀환 전략 세우기",
+        description: "탐험대가 무사히 돌아오기 위해 꼭 지켜야 할 규칙 1개를 만듭니다.",
+        xp: 25
+      },
+      {
+        id: "final-report",
+        day: 7,
+        role: "전체",
+        title: "최종 탐험 보고서",
+        description: "이 책을 읽고 새로 알게 된 것, 가장 무서웠던 것, 다시 가보고 싶은지 중 하나를 골라 기록합니다.",
+        xp: 25
+      }
+    ];
+
+    const badges = [
+      { icon: "🚪", name: "시간문 입장", condition: state => state.entries.length >= 1 },
+      { icon: "🕰️", name: "시간 기록관", condition: state => countByQuest(state, "time-recorder") >= 1 },
+      { icon: "🦖", name: "공룡 조사원", condition: state => countByQuest(state, "creature-researcher") >= 1 },
+      { icon: "⚠️", name: "위험 탐지자", condition: state => countByQuest(state, "danger-detector") >= 1 },
+      { icon: "🧭", name: "귀환 전략가", condition: state => countByQuest(state, "return-plan") >= 1 },
+      { icon: "🌈", name: "발견 카드 수집가", condition: state => getUniqueEmotions(state).length >= 4 },
+      { icon: "📚", name: "완독 탐험대", condition: state => getTotalXp(state) >= 120 },
+      { icon: "🏆", name: "시간탐험 보고단", condition: state => getCompletedQuestIds(state).length >= 7 }
+    ];
+
+    let state = loadState();
+
+    const tabButtons = document.querySelectorAll("[data-tab-target]");
+    const views = document.querySelectorAll(".view");
+    const roleList = document.getElementById("roleList");
+    const dayMap = document.getElementById("dayMap");
+    const questList = document.getElementById("questList");
+    const groupGoals = document.getElementById("groupGoals");
+    const memberInput = document.getElementById("memberInput");
+    const questInput = document.getElementById("questInput");
+    const entryForm = document.getElementById("entryForm");
+    const feedList = document.getElementById("feedList");
+    const badgeGrid = document.getElementById("badgeGrid");
+    const memberForm = document.getElementById("memberForm");
+    const exportButton = document.getElementById("exportButton");
+    const resetButton = document.getElementById("resetButton");
+    const readingForm = document.getElementById("readingForm");
+    const readingMemberInput = document.getElementById("readingMemberInput");
+    const readingStatusList = document.getElementById("readingStatusList");
+    const readingChartList = document.getElementById("readingChartList");
+    const proofArchiveList = document.getElementById("proofArchiveList");
+    const batonPieChart = document.getElementById("batonPieChart");
+    const batonLegendList = document.getElementById("batonLegendList");
+    const reportSummary = document.getElementById("reportSummary");
+    const dailyReportList = document.getElementById("dailyReportList");
+    const reportProofList = document.getElementById("reportProofList");
+    const printReportButton = document.getElementById("printReportButton");
+
+    tabButtons.forEach(function(button) {
+      button.addEventListener("click", function() {
+        activateTab(button.dataset.tabTarget);
+      });
+    });
+
+    document.addEventListener("click", function(event) {
+      const entryDeleteButton = event.target.closest("[data-delete-entry-id]");
+
+      if (entryDeleteButton) {
+        deleteEntry(entryDeleteButton.dataset.deleteEntryId);
+        return;
+      }
+
+      const proofDeleteButton = event.target.closest("[data-delete-proof-id]");
+
+      if (proofDeleteButton) {
+        deleteReadingProof(proofDeleteButton.dataset.deleteProofMember, proofDeleteButton.dataset.deleteProofId);
+      }
+    });
+
+    readingForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const member = readingMemberInput.value;
+      const currentPage = Number(document.getElementById("readingPageInput").value);
+      const minutes = Number(document.getElementById("readingMinuteInput").value);
+      const readingProof = document.getElementById("readingProofInput").value.trim();
+      const totalPageInput = Number(document.getElementById("totalPageInput").value);
+
+      if (totalPageInput > 0) {
+        state.totalPages = totalPageInput;
+      }
+
+      if (!readingProof) {
+        alert("진짜 읽은 흔적을 한 단어 또는 한 문장으로 남겨야 합니다.");
+        return;
+      }
+
+      state.readingStatus = state.readingStatus.map(function(item) {
+        if (item.member !== member) {
+          return {
+            ...item,
+            relayReady: false
+          };
+        }
+
+        return {
+          ...item,
+          currentPage: currentPage,
+          minutes: item.minutes + minutes,
+          lastReadAt: new Date().toISOString(),
+          relayReady: true,
+          batonCount: (Number(item.batonCount) || 0) + 1,
+          lastReadingProof: readingProof,
+          readingProofs: [
+            {
+              id: createId(),
+              proof: readingProof,
+              page: currentPage,
+              minutes: minutes,
+              createdAt: new Date().toISOString()
+            }
+          ].concat(Array.isArray(item.readingProofs) ? item.readingProofs : [])
+        };
+      });
+
+      saveState();
+      render();
+      readingForm.reset();
+    });
+
+    entryForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const selectedQuest = quests.find(function(quest) {
+        return quest.id === questInput.value;
+      });
+
+      if (!selectedQuest) {
+        return;
+      }
+
+      const entry = {
+        id: createId(),
+        member: memberInput.value,
+        questId: selectedQuest.id,
+        questTitle: selectedQuest.title,
+        emotion: document.getElementById("emotionInput").value,
+        content: document.getElementById("contentInput").value.trim(),
+        xp: selectedQuest.xp,
+        createdAt: new Date().toISOString()
+      };
+
+      state.entries.unshift(entry);
+      saveState();
+      entryForm.reset();
+      render();
+      activateTab("feed");
+    });
+
+    memberForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const nextMembers = [
+        document.getElementById("member1").value.trim(),
+        document.getElementById("member2").value.trim(),
+        document.getElementById("member3").value.trim(),
+        document.getElementById("member4").value.trim()
+      ].filter(Boolean);
+
+      state.members = nextMembers.length ? nextMembers : defaultState.members;
+
+      state.readingStatus = state.members.map(function(member, index) {
+        const existing = state.readingStatus[index];
+
+        return {
+          member: member,
+          currentPage: existing ? existing.currentPage : 0,
+          minutes: existing ? existing.minutes : 0,
+          lastReadAt: existing ? existing.lastReadAt : null,
+          relayReady: existing ? existing.relayReady : false,
+          batonCount: existing ? Number(existing.batonCount) || 0 : 0,
+          lastReadingProof: existing ? existing.lastReadingProof || "" : "",
+          readingProofs: existing && Array.isArray(existing.readingProofs) ? existing.readingProofs : []
+        };
+      });
+      saveState();
+      render();
+    });
+
+    exportButton.addEventListener("click", function() {
+      const data = JSON.stringify(state, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "time-travel-reading-mmorpg-data.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    printReportButton.addEventListener("click", function() {
+      window.print();
+    });
+
+    resetButton.addEventListener("click", function() {
+      const confirmed = confirm("모든 탐험 기록을 초기화할까요?");
+
+      if (!confirmed) {
+        return;
+      }
+
+      state = createDefaultState();
+      saveState();
+      render();
+    });
+
+    function activateTab(targetId) {
+      document.querySelectorAll(".tab").forEach(function(tab) {
+        tab.classList.toggle("active", tab.dataset.tabTarget === targetId);
+      });
+
+      views.forEach(function(view) {
+        view.classList.toggle("active", view.id === targetId);
+      });
+    }
+
+    function deleteEntry(entryId) {
+      const confirmed = confirm("이 탐험 기록을 삭제할까요?");
+
+      if (!confirmed) {
+        return;
+      }
+
+      state.entries = state.entries.filter(function(entry) {
+        return entry.id !== entryId;
+      });
+
+      saveState();
+      render();
+    }
+
+    function deleteReadingProof(member, proofId) {
+      const confirmed = confirm("이 읽은 흔적을 삭제할까요?");
+
+      if (!confirmed) {
+        return;
+      }
+
+      state.readingStatus = state.readingStatus.map(function(item) {
+        if (item.member !== member) {
+          return item;
+        }
+
+        const nextProofs = (Array.isArray(item.readingProofs) ? item.readingProofs : []).filter(function(proof) {
+          return proof.id !== proofId;
+        });
+
+        return rebuildReadingStatusFromProofs(item, nextProofs);
+      });
+
+      saveState();
+      render();
+    }
+
+    function rebuildReadingStatusFromProofs(item, proofs) {
+      const sortedProofs = proofs.slice().sort(function(a, b) {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
+      const latestProof = sortedProofs[0];
+      const maxPage = sortedProofs.reduce(function(max, proof) {
+        return Math.max(max, Number(proof.page) || 0);
+      }, 0);
+      const totalMinutes = sortedProofs.reduce(function(sum, proof) {
+        return sum + (Number(proof.minutes) || 0);
+      }, 0);
+
+      return {
+        ...item,
+        currentPage: maxPage,
+        minutes: totalMinutes,
+        lastReadAt: latestProof ? latestProof.createdAt : null,
+        relayReady: Boolean(latestProof),
+        batonCount: sortedProofs.length,
+        lastReadingProof: latestProof ? latestProof.proof : "",
+        readingProofs: sortedProofs
+      };
+    }
+
+    function createDefaultState() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function createId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+
+      return String(Date.now()) + "-" + String(Math.random()).slice(2);
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!saved) {
+        return createDefaultState();
+      }
+
+      try {
+        const parsedState = JSON.parse(saved);
+        return normalizeState(parsedState);
+      } catch (error) {
+        return createDefaultState();
+      }
+    }
+
+    function normalizeState(savedState) {
+      const totalPages = Number(savedState.totalPages) || defaultState.totalPages;
+
+      const members = Array.isArray(savedState.members) && savedState.members.length
+        ? savedState.members
+        : defaultState.members;
+
+      const entries = Array.isArray(savedState.entries)
+        ? savedState.entries
+        : [];
+
+      const savedReadingStatus = Array.isArray(savedState.readingStatus)
+        ? savedState.readingStatus
+        : [];
+
+      const readingStatus = members.map(function(member, index) {
+        const matchedStatus = savedReadingStatus.find(function(item) {
+          return item.member === member;
+        });
+
+        const fallbackStatus = savedReadingStatus[index];
+        const sourceStatus = matchedStatus || fallbackStatus || {};
+
+        return {
+          member: member,
+          currentPage: Number(sourceStatus.currentPage) || 0,
+          minutes: Number(sourceStatus.minutes) || 0,
+          lastReadAt: sourceStatus.lastReadAt || null,
+          relayReady: Boolean(sourceStatus.relayReady),
+          batonCount: Number(sourceStatus.batonCount) || 0,
+          lastReadingProof: sourceStatus.lastReadingProof || "",
+          readingProofs: normalizeReadingProofs(Array.isArray(sourceStatus.readingProofs) ? sourceStatus.readingProofs : [])
+        };
+      });
+
+      return {
+        totalPages: totalPages,
+        members: members,
+        entries: entries,
+        readingStatus: readingStatus
+      };
+    }
+
+    function normalizeReadingProofs(proofs) {
+      return proofs.map(function(proof) {
+        return {
+          id: proof.id || createId(),
+          proof: proof.proof || "",
+          page: Number(proof.page) || 0,
+          minutes: Number(proof.minutes) || 0,
+          createdAt: proof.createdAt || new Date().toISOString()
+        };
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getTotalXp(currentState) {
+      return currentState.entries.reduce(function(sum, entry) {
+        return sum + entry.xp;
+      }, 0);
+    }
+
+    function getCompletedQuestIds(currentState) {
+      const ids = currentState.entries.map(function(entry) {
+        return entry.questId;
+      });
+
+      return Array.from(new Set(ids));
+    }
+
+    function getUniqueEmotions(currentState) {
+      const emotions = currentState.entries.map(function(entry) {
+        return entry.emotion;
+      });
+
+      return Array.from(new Set(emotions));
+    }
+
+    function countByQuest(currentState, questId) {
+      return currentState.entries.filter(function(entry) {
+        return entry.questId === questId;
+      }).length;
+    }
+
+    function render() {
+      renderSummary();
+      renderReadingStatus();
+      renderRoles();
+      renderDays();
+      renderQuests();
+      renderGroupGoals();
+      renderFormOptions();
+      renderFeed();
+      renderBadges();
+      renderSettings();
+      renderCompletionReport();
+    }
+
+    function renderReadingStatus() {
+      document.getElementById("totalPageInput").value = state.totalPages || defaultState.totalPages;
+
+      readingMemberInput.innerHTML = state.members.map(function(member) {
+        return `<option value="${member}">${member}</option>`;
+      }).join("");
+
+      readingStatusList.innerHTML = state.readingStatus.map(function(item) {
+        const lastReadText = item.lastReadAt
+          ? new Date(item.lastReadAt).toLocaleString("ko-KR", {
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          : "아직 읽기 전";
+
+        const progress = getReadingProgress(item.currentPage);
+
+        return `
+          <div class="role-card">
+            <div class="avatar">📘</div>
+            <div>
+              <h4>${item.member}</h4>
+              <p>${item.currentPage}페이지 · ${progress}% 완료 · 총 ${item.minutes}분 읽음 · 바통 ${Number(item.batonCount) || 0}회</p>
+              <p>마지막 읽기: ${lastReadText}</p>
+              <p>읽은 흔적: ${escapeHtml(item.lastReadingProof || "아직 없음")}</p>
+            </div>
+            <span class="xp-pill">${item.relayReady ? "🔥 바통 보유" : "대기 중"}</span>
+          </div>
+        `;
+      }).join("");
+
+      renderReadingCharts();
+    }
+
+    function getReadingProgress(currentPage) {
+      const totalPages = Number(state.totalPages) || defaultState.totalPages;
+      return Math.min(Math.round((Number(currentPage) || 0) / totalPages * 100), 100);
+    }
+
+    function getMaxBatonCount() {
+      const counts = state.readingStatus.map(function(item) {
+        return Number(item.batonCount) || 0;
+      });
+
+      return Math.max.apply(null, counts.concat([1]));
+    }
+
+    function getBatonBadge(count) {
+      if (count >= 15) {
+        return "👑 시간문 중독자";
+      }
+
+      if (count >= 10) {
+        return "🔥 릴레이 마스터";
+      }
+
+      if (count >= 5) {
+        return "📘 꾸준한 탐험가";
+      }
+
+      if (count >= 1) {
+        return "🪄 첫 바통";
+      }
+
+      return "";
+    }
+
+    function renderProofArchive() {
+      proofArchiveList.innerHTML = state.readingStatus.map(function(item, index) {
+        const proofs = Array.isArray(item.readingProofs)
+          ? item.readingProofs
+          : [];
+
+        const previewProofs = proofs.slice(0, 2);
+        const hiddenProofs = proofs.slice(2);
+
+        return `
+          <div class="feed-card">
+            <div class="feed-head">
+              <h4>${item.member}</h4>
+              <span class="xp-pill">${proofs.length}개 흔적</span>
+            </div>
+
+            <div class="proof-history">
+              ${previewProofs.map(function(proof) {
+                return `
+                  <div class="proof-item">
+                    <div class="feed-head">
+                      <strong>${escapeHtml(proof.proof)}</strong>
+                      <button class="icon-button" type="button" data-delete-proof-id="${proof.id}" data-delete-proof-member="${item.member}" aria-label="읽은 흔적 삭제">×</button>
+                    </div>
+                    <span>${proof.page}페이지 · ${proof.minutes}분</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            ${hiddenProofs.length ? `
+              <details>
+                <summary class="proof-toggle">+ ${hiddenProofs.length}개 더 보기</summary>
+                <div class="proof-history">
+                  ${hiddenProofs.map(function(proof) {
+                    return `
+                      <div class="proof-item">
+                        <div class="feed-head">
+                          <strong>${escapeHtml(proof.proof)}</strong>
+                          <button class="icon-button" type="button" data-delete-proof-id="${proof.id}" data-delete-proof-member="${item.member}" aria-label="읽은 흔적 삭제">×</button>
+                        </div>
+                        <span>${proof.page}페이지 · ${proof.minutes}분</span>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </details>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderReadingCharts() {
+      const maxBatonCount = getMaxBatonCount();
+
+      const colors = ["#2f80ed", "#7b3ff2", "#ffb84d", "#3dcf91"];
+
+      readingChartList.innerHTML = state.readingStatus.map(function(item, index) {
+        const progress = getReadingProgress(item.currentPage);
+        const batonCount = Number(item.batonCount) || 0;
+        const batonPercent = Math.min(Math.round((batonCount / maxBatonCount) * 100), 100);
+        const badge = getBatonBadge(batonCount);
+
+        return `
+          <div class="mini-chart-card">
+            <div class="mini-chart-head">
+              <span>${item.member}</span>
+              <span class="mini-chart-value">${progress}% · 바통 ${batonCount}회</span>
+            </div>
+            <div class="bar-row">
+              <div class="bar-track"><div class="bar-fill" style="width:${progress}%"></div></div>
+              <span class="chip">진행률</span>
+            </div>
+            <div class="bar-row">
+              <div class="bar-track"><div class="bar-fill baton" style="width:${batonPercent}%"></div></div>
+              <span class="chip">바통</span>
+            </div>
+            ${badge ? `<div class="baton-badge">${badge}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      renderBatonPieChart(colors);
+      renderProofArchive();
+    }
+
+    function renderBatonPieChart(colors) {
+      const total = state.readingStatus.reduce(function(sum, item) {
+        return sum + (Number(item.batonCount) || 0);
+      }, 0);
+
+      if (!total) {
+        batonPieChart.style.background = "#d8e4f5";
+        batonLegendList.innerHTML = "";
+        return;
+      }
+
+      let currentAngle = 0;
+      const segments = [];
+
+      state.readingStatus.forEach(function(item, index) {
+        const count = Number(item.batonCount) || 0;
+        const percent = count / total;
+        const nextAngle = currentAngle + (percent * 360);
+
+        segments.push(`${colors[index % colors.length]} ${currentAngle}deg ${nextAngle}deg`);
+        currentAngle = nextAngle;
+      });
+
+      batonPieChart.style.background = `conic-gradient(${segments.join(",")})`;
+
+      batonLegendList.innerHTML = state.readingStatus.map(function(item, index) {
+        const count = Number(item.batonCount) || 0;
+        const percent = total ? Math.round((count / total) * 100) : 0;
+
+        return `
+          <div class="legend-item">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="legend-color" style="background:${colors[index % colors.length]}"></span>
+              <span>${item.member}</span>
+            </div>
+            <strong>${percent}% · ${count}회</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getAllReadingProofs() {
+      const allProofs = [];
+
+      state.readingStatus.forEach(function(item) {
+        const proofs = Array.isArray(item.readingProofs) ? item.readingProofs : [];
+
+        proofs.forEach(function(proof) {
+          allProofs.push({
+            id: proof.id,
+            member: item.member,
+            proof: proof.proof,
+            page: Number(proof.page) || 0,
+            minutes: Number(proof.minutes) || 0,
+            createdAt: proof.createdAt
+          });
+        });
+      });
+
+      return allProofs.sort(function(a, b) {
+        return new Date(a.createdAt) - new Date(b.createdAt);
+      });
+    }
+
+    function formatDateKey(dateValue) {
+      const date = new Date(dateValue);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    function renderCompletionReport() {
+      const allProofs = getAllReadingProofs();
+      const totalPages = Number(state.totalPages) || defaultState.totalPages;
+      const maxPage = allProofs.reduce(function(max, proof) {
+        return Math.max(max, proof.page);
+      }, 0);
+      const totalMinutes = allProofs.reduce(function(sum, proof) {
+        return sum + proof.minutes;
+      }, 0);
+      const uniqueDates = Array.from(new Set(allProofs.map(function(proof) {
+        return formatDateKey(proof.createdAt);
+      })));
+      const progress = Math.min(Math.round((maxPage / totalPages) * 100), 100);
+      const isCompleted = maxPage >= totalPages;
+
+      reportSummary.innerHTML = `
+        <div class="report-stat">
+          <strong>${isCompleted ? "완독" : progress + "%"}</strong>
+          <span>완독 상태</span>
+        </div>
+        <div class="report-stat">
+          <strong>${uniqueDates.length}일</strong>
+          <span>읽은 날짜</span>
+        </div>
+        <div class="report-stat">
+          <strong>${maxPage}/${totalPages}</strong>
+          <span>최종 페이지</span>
+        </div>
+        <div class="report-stat">
+          <strong>${totalMinutes}분</strong>
+          <span>누적 읽기 시간</span>
+        </div>
+      `;
+
+      renderDailyReport(allProofs);
+      renderReportProofs(allProofs);
+    }
+
+    function renderDailyReport(allProofs) {
+      if (!allProofs.length) {
+        dailyReportList.innerHTML = `
+          <div class="timeline-item">
+            <div class="timeline-date">기록 없음</div>
+            <div class="timeline-body">아직 읽기 바통 기록이 없습니다.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = {};
+
+      allProofs.forEach(function(proof) {
+        const dateKey = formatDateKey(proof.createdAt);
+
+        if (!groups[dateKey]) {
+          groups[dateKey] = [];
+        }
+
+        groups[dateKey].push(proof);
+      });
+
+      let previousMaxPage = 0;
+
+      dailyReportList.innerHTML = Object.keys(groups).map(function(dateKey) {
+        const proofs = groups[dateKey];
+        const dayMaxPage = proofs.reduce(function(max, proof) {
+          return Math.max(max, proof.page);
+        }, 0);
+        const readPages = Math.max(dayMaxPage - previousMaxPage, 0);
+        const minutes = proofs.reduce(function(sum, proof) {
+          return sum + proof.minutes;
+        }, 0);
+        const members = Array.from(new Set(proofs.map(function(proof) {
+          return proof.member;
+        }))).join(", ");
+
+        previousMaxPage = Math.max(previousMaxPage, dayMaxPage);
+
+        return `
+          <div class="timeline-item">
+            <div class="timeline-date">${dateKey}</div>
+            <div class="timeline-body">
+              <strong>${readPages}쪽 진행 · ${dayMaxPage}쪽까지 도달 · ${minutes}분 읽음</strong>
+              <span class="chip">참여: ${members}</span>
+              <details>
+                <summary class="proof-toggle">이날의 읽은 흔적 보기</summary>
+                <div class="report-proof-list">
+                  ${proofs.map(function(proof) {
+                    return `
+                      <div class="report-proof">
+                        <div class="feed-head">
+                          <strong>${proof.member} · ${proof.page}쪽 · ${proof.minutes}분</strong>
+                          <button class="icon-button" type="button" data-delete-proof-id="${proof.id}" data-delete-proof-member="${proof.member}" aria-label="읽은 흔적 삭제">×</button>
+                        </div>
+                        ${escapeHtml(proof.proof)}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </details>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderReportProofs(allProofs) {
+      if (!allProofs.length) {
+        reportProofList.innerHTML = `
+          <div class="report-proof">아직 읽은 흔적이 없습니다.</div>
+        `;
+        return;
+      }
+
+      reportProofList.innerHTML = allProofs.map(function(proof, index) {
+        return `
+          <div class="report-proof">
+            <div class="feed-head">
+              <strong>${index + 1}. ${formatDateKey(proof.createdAt)} · ${proof.member} · ${proof.page}쪽</strong>
+              <button class="icon-button" type="button" data-delete-proof-id="${proof.id}" data-delete-proof-member="${proof.member}" aria-label="읽은 흔적 삭제">×</button>
+            </div>
+            ${escapeHtml(proof.proof)}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSummary() {
+      const totalXp = getTotalXp(state);
+      const completedQuestCount = getCompletedQuestIds(state).length;
+      const progress = Math.min(Math.round((completedQuestCount / quests.length) * 100), 100);
+
+      document.getElementById("totalXp").textContent = totalXp;
+      document.getElementById("entryCount").textContent = state.entries.length;
+      document.getElementById("activeMembers").textContent = state.members.length;
+      document.getElementById("completedQuestCount").textContent = completedQuestCount;
+      document.getElementById("progressText").textContent = progress + "%";
+      document.getElementById("progressBar").style.width = progress + "%";
+    }
+
+    function renderRoles() {
+      roleList.innerHTML = roles.map(function(role, index) {
+        const member = state.members[index] || "미정";
+
+        return `
+          <div class="role-card">
+            <div class="avatar">${role.icon}</div>
+            <div>
+              <h4>${role.name} · ${member}</h4>
+              <p>${role.description}</p>
+            </div>
+            <span class="xp-pill">역할</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDays() {
+      const completedDays = new Set(
+        state.entries.map(function(entry) {
+          const quest = quests.find(function(item) {
+            return item.id === entry.questId;
+          });
+
+          return quest ? quest.day : null;
+        }).filter(Boolean)
+      );
+
+      const nextDay = Math.min(completedDays.size + 1, 7);
+
+      dayMap.innerHTML = days.map(function(day) {
+        const done = completedDays.has(day.day);
+        const active = day.day === nextDay && !done;
+
+        return `
+          <div class="day-node ${done ? "done" : ""} ${active ? "active" : ""}">
+            <strong>DAY ${day.day} · ${day.title}</strong>
+            <span>${day.detail}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQuests() {
+      const completedIds = getCompletedQuestIds(state);
+
+      questList.innerHTML = quests.map(function(quest) {
+        const done = completedIds.includes(quest.id);
+
+        return `
+          <div class="quest-card ${done ? "done" : ""}">
+            <div>
+              <h4>${done ? "✅ " : ""}${quest.title}</h4>
+              <p>${quest.description}</p>
+            </div>
+            <div class="quest-meta">
+              <span class="chip">DAY ${quest.day}</span>
+              <span class="chip">${quest.role}</span>
+              <span class="chip">+${quest.xp} XP</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderGroupGoals() {
+      const discoveryCount = state.entries.length;
+      const strategyCount = countByQuest(state, "survival-choice") + countByQuest(state, "return-plan") + countByQuest(state, "final-report");
+      const memberSet = new Set(state.entries.map(function(entry) { return entry.member; }));
+
+      const goals = [
+        {
+          title: "발견 카드 12개 수집",
+          current: discoveryCount,
+          target: 12,
+          reward: "발견 카드 수집가 배지"
+        },
+        {
+          title: "생존/귀환 전략 6개 생성",
+          current: strategyCount,
+          target: 6,
+          reward: "귀환 전략가 칭호"
+        },
+        {
+          title: "전원 1회 이상 참여",
+          current: memberSet.size,
+          target: state.members.length,
+          reward: "완전체 시간탐험대 보너스"
+        }
+      ];
+
+      groupGoals.innerHTML = goals.map(function(goal) {
+        const percent = Math.min(Math.round((goal.current / goal.target) * 100), 100);
+
+        return `
+          <div class="quest-card">
+            <h4>${goal.title}</h4>
+            <p>${goal.current}/${goal.target} · 보상: ${goal.reward}</p>
+            <div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFormOptions() {
+      memberInput.innerHTML = state.members.map(function(member) {
+        return `<option value="${member}">${member}</option>`;
+      }).join("");
+
+      questInput.innerHTML = quests.map(function(quest) {
+        return `<option value="${quest.id}">${quest.title} (+${quest.xp} XP)</option>`;
+      }).join("");
+    }
+
+    function renderFeed() {
+      if (!state.entries.length) {
+        feedList.innerHTML = `
+          <div class="feed-card">
+            <h4>아직 탐험 기록이 없습니다.</h4>
+            <p>첫 번째 시간탐험 기록을 남겨보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      feedList.innerHTML = state.entries.map(function(entry) {
+        const date = new Date(entry.createdAt).toLocaleString("ko-KR", {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        return `
+          <div class="feed-card">
+            <div class="feed-head">
+              <h4>${entry.member} · ${entry.questTitle}</h4>
+              <div class="entry-actions">
+                <span class="xp-pill">+${entry.xp} XP</span>
+                <button class="icon-button" type="button" data-delete-entry-id="${entry.id}" aria-label="탐험 기록 삭제">×</button>
+              </div>
+            </div>
+            <div class="quest-meta">
+              <span class="chip">${entry.emotion}</span>
+              <span class="chip">${date}</span>
+            </div>
+            <div class="feed-content">${escapeHtml(entry.content)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBadges() {
+      badgeGrid.innerHTML = badges.map(function(badge) {
+        const unlocked = badge.condition(state);
+
+        return `
+          <div class="badge-card ${unlocked ? "" : "locked"}">
+            <div class="badge-icon">${badge.icon}</div>
+            <strong>${badge.name}</strong>
+            <p>${unlocked ? "획득 완료" : "아직 잠김"}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSettings() {
+      document.getElementById("member1").value = state.members[0] || "";
+      document.getElementById("member2").value = state.members[1] || "";
+      document.getElementById("member3").value = state.members[2] || "";
+      document.getElementById("member4").value = state.members[3] || "";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .split("&").join("&amp;")
+        .split("<").join("&lt;")
+        .split(">").join("&gt;")
+        .split('"').join("&quot;")
+        .split("'").join("&#039;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
